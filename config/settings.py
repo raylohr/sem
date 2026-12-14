@@ -81,7 +81,8 @@ CSRF_COOKIE_SECURE = True
 CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
-CSRF_TRUSTED_ORIGINS = ["https://sem.lohr.nl"]
+# sem.lohr.nl only redirects to trafficstack.eu; it stays trusted so sessions open during the move keep working.
+CSRF_TRUSTED_ORIGINS = ["https://trafficstack.eu", "https://sem.lohr.nl"]
 # Set only once the proxy strips incoming forwarded headers and direct access is blocked.
 if os.environ.get("TRUST_PROXY_HTTPS") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -95,7 +96,7 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "0") == "1"
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
-PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://sem.lohr.nl")
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://trafficstack.eu")
 if ACCOUNT_EMAIL_ENABLED and (not EMAIL_HOST or not DEFAULT_FROM_EMAIL or (EMAIL_USE_TLS and EMAIL_USE_SSL)):
     raise ImproperlyConfigured("Configure SMTP host/from address and exactly the intended TLS mode")
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
@@ -130,7 +131,7 @@ CELERY_BEAT_SCHEDULE = {
     "gsc-daily-import": {"task": "integrations.tasks.schedule_daily_gsc", "schedule": 3600.0},
 }
 
-GSC_REDIRECT_URI = os.environ.get("GSC_REDIRECT_URI", "https://sem.lohr.nl/integrations/gsc/callback/")
+GSC_REDIRECT_URI = os.environ.get("GSC_REDIRECT_URI", "https://trafficstack.eu/integrations/gsc/callback/")
 INTEGRATION_TOKEN_KEY = os.environ.get("INTEGRATION_TOKEN_KEY", "")
 
 CELERY_TASK_ROUTES = {

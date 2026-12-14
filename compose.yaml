@@ -8,13 +8,13 @@ x-app: &app
     DB_USER: sem_prod_app
     DB_PASSWORD: ${PG_PASSWORD_PROD_APP}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY_PROD}
-    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,sem.lohr.nl
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,trafficstack.eu
     DB_SSLROOTCERT: /app/ops/database/certs/db-pg.crt
     CELERY_BROKER_URL: redis://redis:6379/0
     SERANKING_API_KEY: ${SERANKING_API_KEY:-}
     GSC_CLIENT_ID: ${GSC_CLIENT_ID:-}
     GSC_CLIENT_SECRET: ${GSC_CLIENT_SECRET:-}
-    GSC_REDIRECT_URI: ${GSC_REDIRECT_URI:-https://sem.lohr.nl/integrations/gsc/callback/}
+    GSC_REDIRECT_URI: ${GSC_REDIRECT_URI:-https://trafficstack.eu/integrations/gsc/callback/}
     INTEGRATION_TOKEN_KEY: ${INTEGRATION_TOKEN_KEY_PROD:-}
   volumes:
     - media:/app/media
@@ -39,7 +39,7 @@ services:
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-1}
       EMAIL_USE_SSL: ${EMAIL_USE_SSL:-0}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://sem.lohr.nl}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://trafficstack.eu}
     ports:
       - "127.0.0.1:8002:8000"
     healthcheck:

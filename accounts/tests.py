@@ -230,14 +230,14 @@ class AccountSecurityTests(TestCase):
         self.assertContains(response,'nog niet ingesteld')
         self.assertEqual(self.client.post(reverse('password_reset'),{'email':self.user.email}).status_code,503)
 
-    @override_settings(ACCOUNT_EMAIL_ENABLED=True,EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',DEFAULT_FROM_EMAIL='sem@example.test',PUBLIC_BASE_URL='https://sem.lohr.nl')
+    @override_settings(ACCOUNT_EMAIL_ENABLED=True,EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',DEFAULT_FROM_EMAIL='sem@example.test',PUBLIC_BASE_URL='https://trafficstack.eu')
     def test_email_reset_does_not_auto_login_or_remove_mfa(self):
         TOTPDevice.objects.create(user=self.user,name='default')
         self.client.logout()
         response=self.client.post(reverse('password_reset'),{'email':self.user.email})
         self.assertEqual(response.status_code,302)
         self.assertEqual(len(mail.outbox),1)
-        link=re.search(r'https://sem\.lohr\.nl/\S+',mail.outbox[0].body).group(0)
+        link=re.search(r'https://trafficstack\.eu/\S+',mail.outbox[0].body).group(0)
         path=urlsplit(link).path
         response=self.client.get(path)
         self.assertEqual(response.status_code,302)
@@ -291,26 +291,36 @@ class AccountSecurityTests(TestCase):
         self.assertTrue(self.user.check_password(PASSWORD))
 
     def test_https_login_with_csrf_enforcement_and_same_origin_provenance(self):
-        for provenance in ({'HTTP_ORIGIN':'https://sem.lohr.nl'},
-                           {'HTTP_REFERER':'https://sem.lohr.nl/accounts/login/'}):
+        for provenance in ({'HTTP_ORIGIN':'https://trafficstack.eu'},
+                           {'HTTP_REFERER':'https://trafficstack.eu/accounts/login/'}):
             client=Client(enforce_csrf_checks=True)
-            response=client.get(reverse('login'),secure=True,HTTP_HOST='sem.lohr.nl')
+            response=client.get(reverse('login'),secure=True,HTTP_HOST='trafficstack.eu')
             self.assertEqual(response['Referrer-Policy'],'same-origin')
             management=response.context['wizard']['management_form']['current_step'].html_name
             response=client.post(reverse('login'),{
                 management:'auth','auth-username':self.user.username,'auth-password':PASSWORD,
                 'csrfmiddlewaretoken':client.cookies[settings.CSRF_COOKIE_NAME].value,
-            },secure=True,HTTP_HOST='sem.lohr.nl',**provenance)
+            },secure=True,HTTP_HOST='trafficstack.eu',**provenance)
             self.assertEqual(response.status_code,302)
             self.assertEqual(client.session['_auth_user_id'],str(self.user.pk))
 
+    def test_login_posted_from_old_sem_domain_is_trusted_during_move(self):
+        client=Client(enforce_csrf_checks=True)
+        response=client.get(reverse('login'),secure=True,HTTP_HOST='trafficstack.eu')
+        management=response.context['wizard']['management_form']['current_step'].html_name
+        response=client.post(reverse('login'),{
+            management:'auth','auth-username':self.user.username,'auth-password':PASSWORD,
+            'csrfmiddlewaretoken':client.cookies[settings.CSRF_COOKIE_NAME].value,
+        },secure=True,HTTP_HOST='trafficstack.eu',HTTP_ORIGIN='https://sem.lohr.nl')
+        self.assertEqual(response.status_code,302)
+
     def test_https_login_still_rejects_missing_token_or_untrusted_origin(self):
         client=Client(enforce_csrf_checks=True)
-        client.get(reverse('login'),secure=True,HTTP_HOST='sem.lohr.nl')
+        client.get(reverse('login'),secure=True,HTTP_HOST='trafficstack.eu')
         data={'csrfmiddlewaretoken':client.cookies[settings.CSRF_COOKIE_NAME].value}
         for origin in ('null','https://untrusted.example'):
-            self.assertEqual(client.post(reverse('login'),data,secure=True,HTTP_HOST='sem.lohr.nl',HTTP_ORIGIN=origin).status_code,403)
-        self.assertEqual(client.post(reverse('login'),{},secure=True,HTTP_HOST='sem.lohr.nl',HTTP_ORIGIN='https://sem.lohr.nl').status_code,403)
+            self.assertEqual(client.post(reverse('login'),data,secure=True,HTTP_HOST='trafficstack.eu',HTTP_ORIGIN=origin).status_code,403)
+        self.assertEqual(client.post(reverse('login'),{},secure=True,HTTP_HOST='trafficstack.eu',HTTP_ORIGIN='https://trafficstack.eu').status_code,403)
 
     def test_sensitive_views_are_not_cached(self):
         response=self.client.get(reverse('two_factor:backup_tokens'))

@@ -1,6 +1,6 @@
 # Eén productieomgeving
 
-Er is één vaste applicatieomgeving: `sem-prod`, bereikbaar op `https://sem.lohr.nl`.
+Er is één vaste applicatieomgeving: `sem-prod`, bereikbaar op `https://trafficstack.eu` (sem.lohr.nl stuurt daarheen door).
 Er is geen devwebsite of blijvende testomgeving. Code wordt in `/srv/sem` gewijzigd,
 automatisch getest en daarna naar productie uitgerold. Wijzigingen zijn na de release
 direct zichtbaar voor gebruikers.
@@ -54,7 +54,7 @@ migratiecredentials. Wachtwoorden en sleutels staan buiten Git in `.env`.
 
 ## Netwerk
 
-De reverse proxy op tex-revprox (192.168.178.151) verzorgt HTTPS voor sem.lohr.nl
+De reverse proxy op tex-revprox (192.168.178.151) verzorgt HTTPS voor trafficstack.eu (proxyconfig: `ops/proxy/trafficstack.eu.conf`)
 en stuurt verkeer naar de gateway op 192.168.178.159:8002. De gateway laat alleen
 het proxy-IP toe en overschrijft forwarded headers. De applicatie zelf luistert
 alleen op localhost:8002; localhost:8001 wordt niet meer gebruikt.

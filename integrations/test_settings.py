@@ -104,7 +104,7 @@ class OAuthSettingsTests(TestCase):
 
     def test_setup_guide_shows_exact_callback_and_links(self):
         response = self.client.get(reverse('ui:gsc-setup-guide'))
-        self.assertContains(response, 'https://sem.lohr.nl/integrations/gsc/callback/')
+        self.assertContains(response, 'https://trafficstack.eu/integrations/gsc/callback/')
         self.assertContains(response, 'Web application')
         self.assertContains(response, 'Google Cloud Console')
 
